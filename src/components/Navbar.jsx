@@ -1,33 +1,34 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-
-import { Home, ShoppingCart, User } from "lucide-react";
+import { Home, ShoppingCart, User, Menu, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useState } from "react";
 
 const Navbar = () => {
   const { cartCount } = useCart();
   const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Temporary (baad mein AuthContext se replace karenge)
   const isLoggedIn = false;
 
   return (
-    <>
-      <header className="sticky top-0 z-50 bg-gray-950/95 backdrop-blur-md text-white shadow-2xl shadow-gray-950/70 border-b border-orange-900">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+    <header className="sticky top-0 z-50 bg-gray-950/95 backdrop-blur-md text-white shadow-2xl shadow-gray-950/70 border-b border-orange-900">
+      <div className="container mx-auto px-4 py-4">
+        <div className="flex justify-between items-center">
           
           {/* Logo */}
           <Link to={"/"}>
             <div className="flex items-center space-x-3 cursor-pointer">
               <Home className="w-8 h-8 text-orange-400 drop-shadow-lg" />
-              <h1 className="text-4xl font-extrabold tracking-widest uppercase">
+              <h1 className="text-3xl md:text-4xl font-extrabold tracking-widest uppercase">
                 Electro<span className="text-orange-400">Nest</span>
               </h1>
             </div>
           </Link>
 
-          {/* Navigation */}
-          <nav className="flex items-center space-x-4">
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-6">
             
             {/* Login / Signup Buttons */}
             {!isLoggedIn ? (
@@ -73,9 +74,59 @@ const Navbar = () => {
               )}
             </Link>
           </nav>
+
+          {/* Mobile Hamburger Button */}
+          <button 
+            className="md:hidden p-2 text-white"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
         </div>
-      </header>
-    </>
+
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden mt-4 py-4 border-t border-gray-800 bg-gray-950">
+            <div className="flex flex-col space-y-4 text-lg">
+              {!isLoggedIn ? (
+                <>
+                  <Link 
+                    to="/login" 
+                    className="px-4 py-3 hover:bg-gray-800 rounded-xl"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Login
+                  </Link>
+                  <Link 
+                    to="/signup" 
+                    className="mx-4 bg-gradient-to-r from-orange-500 to-orange-600 py-3 rounded-xl text-center font-semibold"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              ) : (
+                <Link 
+                  to="/account" 
+                  className="px-4 py-3 hover:bg-gray-800 rounded-xl flex items-center gap-2"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <User className="w-5 h-5" /> Account
+                </Link>
+              )}
+
+              <Link 
+                to="/cart" 
+                className="px-4 py-3 hover:bg-gray-800 rounded-xl flex items-center gap-2"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <ShoppingCart className="w-5 h-5" /> Cart ({cartCount})
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
   );
 };
 
